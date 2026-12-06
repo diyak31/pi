@@ -161,6 +161,21 @@ describe("startup dialog program status", () => {
 		expect(await result).toBe("Run");
 	});
 
+	// #12292: a picker that does not need an answer for pi to continue opts out of blocked status.
+	it("does not report a project trust select opened with blockedKind false", async () => {
+		const context = createProjectTrustContext({
+			cwd: "/work/project",
+			mode: "interactive",
+			settingsManager: SettingsManager.inMemory(),
+			hasUI: true,
+		});
+		const result = context.ui.select("Show log for", ["build", "test"], { blockedKind: false });
+		const terminal = await startedTerminal();
+		terminal.type("\r");
+		expect(await result).toBe("build");
+		expect(terminal.reports).toEqual([]);
+	});
+
 	it("reports first-time setup as a permission request", async () => {
 		const done = showFirstTimeSetup(SettingsManager.inMemory());
 		const terminal = await startedTerminal();

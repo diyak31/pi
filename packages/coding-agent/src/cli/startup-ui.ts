@@ -120,18 +120,18 @@ function queryStartupTerminalColors(ui: TUI, onColors: () => void): void {
 }
 
 /**
- * Show a startup dialog and report pi as blocked on it (OSC 7501). Interactive mode is not running yet, so its
- * status reporter cannot do this; stopping the startup TUI clears the report.
+ * Show a startup dialog and report pi as blocked on it (OSC 7501), unless `blocked` is undefined. Interactive mode
+ * is not running yet, so its status reporter cannot do this; stopping the startup TUI clears the report.
  */
 function showStartupDialog(
 	ui: TUI,
 	component: Component,
-	blocked: BlockedStatus,
+	blocked: BlockedStatus | undefined,
 	settingsManager: SettingsManager,
 ): void {
 	ui.addChild(component);
 	ui.setFocus(component);
-	ui.terminal.setProgramStatus({ state: "blocked", app: APP_NAME, ...blocked });
+	if (blocked) ui.terminal.setProgramStatus({ state: "blocked", app: APP_NAME, ...blocked });
 	startStartupTui(ui, settingsManager);
 }
 
@@ -171,7 +171,7 @@ export async function showStartupSelector<T>(
 	settingsManager: SettingsManager,
 	title: string,
 	options: Array<{ label: string; value: T }>,
-	blockedKind: BlockedStatus["kind"] = "question",
+	blockedKind: BlockedStatus["kind"] | false = "question",
 ): Promise<T | undefined> {
 	const ui = await createStartupTui(settingsManager);
 	return new Promise((resolve) => {
@@ -230,7 +230,7 @@ export async function showStartupInput(
 	settingsManager: SettingsManager,
 	title: string,
 	placeholder?: string,
-	blockedKind: BlockedStatus["kind"] = "question",
+	blockedKind: BlockedStatus["kind"] | false = "question",
 ): Promise<string | undefined> {
 	const ui = await createStartupTui(settingsManager);
 	return new Promise((resolve) => {

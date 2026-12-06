@@ -2911,8 +2911,14 @@ While a dialog waits, terminals that support [program status](terminal-setup.md#
 
 ```typescript
 const choice = await ctx.ui.select("Deploy to production?", ["Deploy", "Deploy and tag", "Cancel"], {
-  blockedKind: "permission", // "permission" | "question" | "auth"
+  blockedKind: "permission", // "permission" | "question" | "auth" | false
 });
+```
+
+Pass `blockedKind: false` when pi does not need an answer to continue, for example a picker the user opened from a command to browse jobs or logs. The dialog is then not reported as blocked, so dashboards do not ask for attention:
+
+```typescript
+const job = await ctx.ui.select("Show log for", jobNames, { blockedKind: false });
 ```
 
 ### Widgets, Status, and Footer

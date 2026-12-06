@@ -4,8 +4,12 @@ import type { AgentSessionEvent } from "../../core/agent-session.ts";
 
 export type BlockedStatus = { kind: NonNullable<ProgramStatus["kind"]>; message: string };
 
-/** Blocked status for a dialog. Its message is the first line of the title; later lines hold details such as paths. */
-export function dialogBlockedStatus(kind: BlockedStatus["kind"], title: string): BlockedStatus {
+/**
+ * Blocked status for a dialog. Its message is the first line of the title; later lines hold details such as paths.
+ * `false` means the dialog does not block pi, so nothing is reported.
+ */
+export function dialogBlockedStatus(kind: BlockedStatus["kind"] | false, title: string): BlockedStatus | undefined {
+	if (kind === false) return undefined;
 	return { kind, message: title.split(/\r?\n/, 1)[0] };
 }
 

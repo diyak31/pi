@@ -122,8 +122,10 @@ export interface ExtensionUIDialogOptions {
 	/**
 	 * What the dialog waits for, reported as blocked program status (OSC 7501) with the first line of the title.
 	 * Defaults to `"permission"` for `confirm()` and `"question"` for `select()` and `input()`.
+	 * Pass `false` for a dialog that does not need an answer for pi to continue, such as a picker the user
+	 * opened to browse; it is then not reported as blocked.
 	 */
-	blockedKind?: NonNullable<ProgramStatus["kind"]>;
+	blockedKind?: NonNullable<ProgramStatus["kind"]> | false;
 }
 
 /** Placement for extension widgets. */

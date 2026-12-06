@@ -25,9 +25,18 @@ type DialogMethods = {
 	showExtensionSelector(
 		title: string,
 		options: string[],
-		opts?: { blockedKind?: "permission" | "question" | "auth" },
+		opts?: { blockedKind?: "permission" | "question" | "auth" | false },
 	): Promise<string | undefined>;
-	showExtensionConfirm(title: string, message: string, opts?: { signal?: AbortSignal }): Promise<boolean>;
+	showExtensionConfirm(
+		title: string,
+		message: string,
+		opts?: { signal?: AbortSignal; blockedKind?: "permission" | "question" | "auth" | false },
+	): Promise<boolean>;
+	showExtensionInput(
+		title: string,
+		placeholder?: string,
+		opts?: { blockedKind?: "permission" | "question" | "auth" | false },
+	): Promise<string | undefined>;
 	showExtensionCustom<T>(
 		factory: (tui: unknown, theme: unknown, keybindings: unknown, done: (result: T) => void) => Component,
 		options?: {
@@ -145,6 +154,26 @@ describe("InteractiveMode extension dialogs", () => {
 
 		context.focused?.handleInput?.("\r");
 		await expect(choice).resolves.toBe("Deploy");
+	});
+
+	// Regression for #12292: every select() reported pi as blocked, even a picker opened only to browse.
+	it("does not report blocked status for dialogs opened with blockedKind false", async () => {
+		const context = createContext();
+		const job = context.showExtensionSelector("Show log for", ["build", "test"], { blockedKind: false });
+		expect(context.programStatus.setBlocked).toHaveBeenLastCalledWith("extension-dialog", undefined);
+		context.focused?.handleInput?.("\r");
+		await expect(job).resolves.toBe("build");
+
+		const confirmed = context.showExtensionConfirm("Open log?", "build", { blockedKind: false });
+		expect(context.programStatus.setBlocked).toHaveBeenLastCalledWith("extension-dialog", undefined);
+		context.focused?.handleInput?.("\r");
+		await expect(confirmed).resolves.toBe(true);
+
+		const filter = context.showExtensionInput("Filter", undefined, { blockedKind: false });
+		expect(context.programStatus.setBlocked).toHaveBeenLastCalledWith("extension-dialog", undefined);
+		context.focused?.handleInput?.("\x1b");
+		await expect(filter).resolves.toBeUndefined();
+		expect(context.programStatus.setBlocked).not.toHaveBeenCalledWith("extension-dialog", expect.anything());
 	});
 
 	it("removes a hidden dialog when its signal aborts", async () => {
